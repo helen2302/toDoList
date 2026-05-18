@@ -1,0 +1,18 @@
+h1 {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+#errorMessage {
+  color: red;
+}
+
+.action {
+  width: 4rem;
+}
+
+#checkbox {
+  border: solid 1px blue;
+  margin-left: 2rem;
+  margin-top: 0.5rem;
+}
