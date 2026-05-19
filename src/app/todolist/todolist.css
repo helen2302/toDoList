@@ -16,3 +16,15 @@ h1 {
   margin-left: 2rem;
   margin-top: 0.5rem;
 }
+
+.edit {
+  border: 2px solid orange;
+}
+  
+.noEdit {
+  background-color: rgb(230, 230, 230);
+}
+
+.crossed {
+  text-decoration: line-through;
+}

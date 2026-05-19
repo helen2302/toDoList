@@ -1,15 +1,16 @@
 
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { CommonModule, NgClass } from '@angular/common';
+import { Component, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 
-@Component({
+@Component({ 
   selector: 'app-todolist',
-  imports: [FormsModule, CommonModule],
+  imports: [FormsModule, CommonModule, NgClass],
   templateUrl: './todolist.html',
   styleUrl: './todolist.css',
 })
 export class Todolist {
+  count = signal<number>(1);
   taskArray = [
     {
       taskName: "brush teeth",
@@ -19,29 +20,38 @@ export class Todolist {
     },
     {
       taskName: "dishes",
-      isCompleted: false,
+      isCompleted: true,
       isReadOnly: true,
 
     }
   ];
   onSubmit(form: NgForm) {
-    console.log(form);
     this.taskArray.push({
       taskName: form.controls['newTask'].value,
       isCompleted: false,
       isReadOnly: true
     })
+    this.updateCount();
+    form.reset();
+  }
+  updateCount() {
+    let arrayLength = this.taskArray.length;
+    this.count.update(value => value = arrayLength);
   }
   onDelete(index : number) {
     console.log(index);
     this.taskArray.splice(index, 1);
+    this.updateCount();
   }
   onEdit(index : number) {
-    console.log(index);
-    this.taskArray.splice(index, 1);
+    this.taskArray[index].isReadOnly = false;
   }
-  onSave(index : number) {
-    console.log(index);
-    this.taskArray.splice(index, 1);
+  onSave(index : number, newTaskName: string) {
+    this.taskArray[index].taskName = newTaskName;
+    this.taskArray[index].isReadOnly = true;
+  }
+  onCheck(index: number) {
+    this.taskArray[index].isCompleted = !this.taskArray[index].isCompleted;
+    console.log(this.taskArray);
   }
 }
