@@ -11,97 +11,116 @@ import { FormsModule, NgForm } from '@angular/forms';
 export class Todolist {
   count = signal<number>(0);
 
-  // empty list instead of hardcoded data
   taskArray: any[] = [];
-
-  // filter type
   filterType: string = 'All';
+  timeError: string = '';
 
   constructor() {
     this.loadTasks();
   }
 
-  // add task
   onSubmit(form: NgForm) {
+    const data = form.value;
+
+    if (!this.isValidTime(data.startTime, data.endTime)) {
+      this.timeError = 'End time must be after start time';
+      return;
+    }
+
+    this.timeError = '';
+
     this.taskArray.push({
-      taskName: form.controls['newTask'].value,
+      taskName: data.newTask,
+      startTime: data.startTime,
+      endTime: data.endTime,
       isCompleted: false,
       isReadOnly: true,
     });
 
+    this.sortTasks();
     this.updateCount();
     this.saveTasks();
 
-    form.reset();
+    form.resetForm();
   }
 
-  // count tasks
+  isValidTime(start: string, end: string): boolean {
+    if (!start || !end) return true;
+
+    const [sh, sm] = start.split(':').map(Number);
+    const [eh, em] = end.split(':').map(Number);
+
+    return (eh * 60 + em) > (sh * 60 + sm);
+  }
+
+  onCheck(task: any) {
+    task.isCompleted = !task.isCompleted;
+    this.sortTasks();
+    this.saveTasks();
+  }
+
+  onEdit(task: any) {
+    task.isReadOnly = false;
+  }
+
+  onSave(task: any) {
+    task.isReadOnly = true;
+    this.sortTasks();
+    this.saveTasks();
+  }
+
+  onDelete(task: any) {
+    this.taskArray = this.taskArray.filter(t => t !== task);
+    this.updateCount();
+    this.saveTasks();
+  }
+
   updateCount() {
     this.count.set(this.taskArray.length);
   }
 
-  // delete task
-  onDelete(index: number) {
-    this.taskArray.splice(index, 1);
-
-    this.updateCount();
-    this.saveTasks();
-  }
-
-  // edit mode
-  onEdit(index: number) {
-    this.taskArray[index].isReadOnly = false;
-  }
-
-  // save edited task
-  onSave(index: number, newTaskName: string) {
-    this.taskArray[index].taskName = newTaskName;
-    this.taskArray[index].isReadOnly = true;
-
-    this.saveTasks();
-  }
-
-  // complete task
-  onCheck(index: number) {
-    this.taskArray[index].isCompleted =
-      !this.taskArray[index].isCompleted;
-
-    this.saveTasks();
-  }
-
-  // localStorage save
   saveTasks() {
-    localStorage.setItem(
-      'tasks',
-      JSON.stringify(this.taskArray)
-    );
+    localStorage.setItem('tasks', JSON.stringify(this.taskArray));
   }
 
-  // localStorage load
   loadTasks() {
     const data = localStorage.getItem('tasks');
 
     if (data) {
       this.taskArray = JSON.parse(data);
+      this.sortTasks();
       this.updateCount();
     }
   }
 
-  // filter buttons
-  setFilter(filter: string) {
-    this.filterType = filter;
+  setFilter(type: string) {
+    this.filterType = type;
   }
 
-  // filtered tasks
   get filteredTasks() {
     if (this.filterType === 'Completed') {
-      return this.taskArray.filter(task => task.isCompleted);
+      return this.taskArray.filter(t => t.isCompleted);
     }
 
     if (this.filterType === 'Active') {
-      return this.taskArray.filter(task => !task.isCompleted);
+      return this.taskArray.filter(t => !t.isCompleted);
     }
 
     return this.taskArray;
+  }
+
+  sortTasks() {
+    this.taskArray.sort((a, b) => {
+      if (a.isCompleted !== b.isCompleted) {
+        return Number(a.isCompleted) - Number(b.isCompleted);
+      }
+
+      const toMin = (t: string) => {
+        const [h, m] = t.split(':').map(Number);
+        return h * 60 + m;
+      };
+
+      return toMin(a.startTime) - toMin(b.startTime);
+    });
   }
 }

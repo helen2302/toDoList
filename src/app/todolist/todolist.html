@@ -1,38 +1,71 @@
 <div class="container">
-  <h1>To Do List</h1>
+  <h1>Today Todo List</h1>
 
   <form #myForm="ngForm" (ngSubmit)="onSubmit(myForm)">
-    <div class="mb-3">
-      <label for="task" class="form-label"> Task to complete </label>
+    <input
+      type="text"
+      ngModel
+      name="newTask"
+      class="form-control mb-2"
+      placeholder="Task name"
+      required
+    />
 
-      <input
-        type="text"
-        ngModel
-        name="newTask"
-        placeholder="Enter your task here"
-        class="form-control"
-        id="task"
-        required
-      />
+    <!-- START TIME -->
+    <div class="time-group">
+      <label class="time-label">Start Time</label>
 
-      @if (myForm.invalid && myForm.dirty) {
-        <div id="errorMessage" class="form-text">Required field</div>
-      }
+      <div class="time-box" (click)="startTimeInput.focus()">
+        <i class="bi bi-clock time-icon"></i>
+        <input #startTimeInput type="time" ngModel name="startTime" class="time-input" required />
+      </div>
     </div>
 
-    <button type="submit" class="btn btn-primary" [disabled]="myForm.invalid">Submit</button>
+    <!-- END TIME -->
+    <div class="time-group">
+      <label class="time-label">End Time</label>
+
+      <div class="time-box" (click)="endTimeInput.focus()">
+        <i class="bi bi-clock time-icon"></i>
+        <input #endTimeInput type="time" ngModel name="endTime" class="time-input" required />
+      </div>
+    </div>
+
+    <!-- ERROR -->
+    <div *ngIf="timeError" class="text-danger mb-2">
+      {{ timeError }}
+    </div>
+
+    <button class="btn btn-primary" [disabled]="myForm.invalid">Add Task</button>
   </form>
 
   <hr />
 
-  <!-- FILTER BUTTONS -->
-
+  <!-- FILTER -->
   <div class="filters">
-    <button class="btn btn-secondary btn-sm" (click)="setFilter('All')">All</button>
+    <button
+      class="btn btn-sm filter-btn"
+      [class.active]="filterType === 'All'"
+      (click)="setFilter('All')"
+    >
+      All
+    </button>
 
-    <button class="btn btn-success btn-sm" (click)="setFilter('Completed')">Completed</button>
+    <button
+      class="btn btn-sm filter-btn"
+      [class.active]="filterType === 'Active'"
+      (click)="setFilter('Active')"
+    >
+      Active
+    </button>
 
-    <button class="btn btn-warning btn-sm" (click)="setFilter('Active')">Active</button>
+    <button
+      class="btn btn-sm filter-btn"
+      [class.active]="filterType === 'Completed'"
+      (click)="setFilter('Completed')"
+    >
+      Completed
+    </button>
   </div>
 
   <br />
@@ -40,23 +73,24 @@
   <table class="table">
     <thead>
       <tr>
-        <th scope="col">Task</th>
-        <th scope="col">Completed</th>
-        <th scope="col">Edit</th>
-        <th scope="col">Save</th>
-        <th scope="col">Delete</th>
+        <th>Task</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>Done</th>
+        <th>Edit</th>
+        <th>Save</th>
+        <th>Delete</th>
       </tr>
     </thead>
 
     <tbody>
-      @for (item of filteredTasks; track item; let idx = $index) {
+      @for (item of filteredTasks; track item) {
         <tr>
           <td>
             <input
-              #taskInput
-              type="text"
-              value="{{ item.taskName }}"
               class="form-control"
+              [(ngModel)]="item.taskName"
+              [ngModelOptions]="{ standalone: true }"
               [readOnly]="item.isReadOnly"
               [ngClass]="{
                 edit: !item.isReadOnly,
@@ -66,19 +100,17 @@
             />
           </td>
 
+          <td>{{ item.startTime }}</td>
+          <td>{{ item.endTime }}</td>
+
           <td>
-            <input
-              [checked]="item.isCompleted"
-              (change)="onCheck(idx)"
-              class="form-check-input"
-              type="checkbox"
-            />
+            <input type="checkbox" [checked]="item.isCompleted" (change)="onCheck(item)" />
           </td>
 
           <td>
             <button
-              class="btn btn-warning btn-sm action"
-              (click)="onEdit(idx)"
+              class="btn btn-warning btn-sm"
+              (click)="onEdit(item)"
               [disabled]="!item.isReadOnly"
             >
               Edit
@@ -86,24 +118,20 @@
           </td>
 
           <td>
-            <button
-              class="btn btn-info btn-sm action"
-              (click)="onSave(idx, taskInput.value)"
-              [disabled]="item.isReadOnly"
-            >
+            <button class="btn btn-info btn-sm" (click)="onSave(item)" [disabled]="item.isReadOnly">
               Save
             </button>
           </td>
 
           <td>
-            <button class="btn btn-danger btn-sm action" (click)="onDelete(idx)">Delete</button>
+            <button class="btn btn-danger btn-sm" (click)="onDelete(item)">Delete</button>
           </td>
         </tr>
       } @empty {
-        <p>There are no tasks</p>
+        <p>No tasks</p>
       }
     </tbody>
   </table>
 
-  <p>Task count: {{ count() }}</p>
+  <p>Total: {{ count() }}</p>
 </div>
