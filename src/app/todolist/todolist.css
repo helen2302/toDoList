@@ -11,20 +11,19 @@ h1 {
   width: 4rem;
 }
 
-#checkbox {
-  border: solid 1px blue;
-  margin-left: 2rem;
-  margin-top: 0.5rem;
-}
-
 .edit {
   border: 2px solid orange;
 }
-  
+
 .noEdit {
   background-color: rgb(230, 230, 230);
 }
 
 .crossed {
   text-decoration: line-through;
+}
+
+.filters {
+  display: flex;
+  gap: 10px;
 }
